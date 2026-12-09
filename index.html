@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta name="theme-color" content="#0b1220">\n<meta name="description" content="Refacciones Tungtungiovanni: encuentra piezas automotrices y refaccionarias cercanas o tiendas en línea.">
+<title>Refacciones Tungtungiovanni | Mecánica automotriz</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#18263d;--text:#eef4ff;--muted:#a9bad3;--accent:#ff9f1c;--line:#2a3b56}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:linear-gradient(150deg,#0b1220,#101d31 60%,#0b1220);color:var(--text)}
+header{padding:24px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:1100px;margin:auto}
+.brand{font-weight:900;font-size:1.35rem;letter-spacing:.4px}.brand span{color:var(--accent)}.tag{color:var(--muted);font-size:.9rem}
+main{max-width:1100px;margin:28px auto;padding:0 18px}.hero{padding:28px;border:1px solid var(--line);border-radius:22px;background:radial-gradient(ellipse at top right,#263b59,transparent 60%),var(--panel)}
+h1{font-size:clamp(1.8rem,4vw,3rem);margin:0 0 10px}.hero p{color:var(--muted);max-width:650px;margin:0 0 22px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}.field label{display:block;color:var(--muted);font-size:.85rem;margin-bottom:6px}input,select{width:100%;padding:13px;border-radius:11px;border:1px solid var(--line);background:#0c1627;color:var(--text);font-size:1rem}
+.actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px}button,.btn{border:0;border-radius:11px;padding:12px 16px;font-weight:800;text-decoration:none;cursor:pointer;display:inline-block}.primary{background:var(--accent);color:#201300}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+section{margin-top:28px}.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:10px;flex-wrap:wrap}h2{margin:0 0 5px;font-size:1.35rem}.sub{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:17px}.card h3{margin:0 0 7px}.card p{color:var(--muted);font-size:.9rem;line-height:1.5}.card .btn{margin:5px 5px 0 0}.online{border-top:3px solid var(--accent)}.note{background:#17263b;border:1px solid var(--line);padding:16px;border-radius:14px;color:var(--muted);line-height:1.55}.note strong{color:var(--text)}footer{max-width:1100px;margin:30px auto;padding:20px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:.82rem}
+@media(max-width:720px){
+  main{margin:18px auto;padding:0 12px}
+  header{padding:18px 12px;align-items:flex-start;flex-direction:column}
+  form{grid-template-columns:1fr}
+  .hero{padding:18px}
+  .actions{flex-direction:column}
+  .actions button{width:100%;min-height:46px}
+  .grid{grid-template-columns:1fr}
+  .card .btn{min-height:44px}
+}
+@media(min-width:721px) and (max-width:1024px){
+  main{padding:0 20px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:1025px){
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(hover:none){
+  button,.btn{touch-action:manipulation}
+}
+
+</style>
+</head>
+<body>
+<header><div class="brand">🔧 Refacciones <span>Tungtungiovanni</span></div><div class="tag">Mecánica automotriz • Encuentra refacciones</div></header>
+<main>
+<div class="hero">
+<h1>La pieza correcta, más fácil.</h1>
+<p>Busca refacciones por vehículo y pieza. Encuentra tiendas cercanas mediante mapas y compara opciones en tiendas en línea conocidas. Verifica siempre compatibilidad y condiciones antes de comprar.</p>
+<form id="searchForm">
+<div class="field"><label for="part">¿Qué pieza necesitas?</label><input id="part" required placeholder="Ej. filtro de aceite, alternador…"></div>
+<div class="field"><label for="car">Vehículo</label><input id="car" placeholder="Ej. Nissan Versa 2018"></div>
+<div class="field"><label for="place">Ciudad o zona (para tiendas cercanas)</label><input id="place" value="Puebla, Puebla, México"></div>
+<div class="field"><label for="type">Tipo de refacción</label><select id="type"><option>Motor</option><option>Frenos</option><option>Suspensión</option><option>Eléctrica</option><option>Filtros y mantenimiento</option><option>Carrocería</option><option>Accesorios</option><option>Otra</option></select></div>
+<div class="actions"><button class="primary" type="submit">🔎 Buscar opciones</button><button class="secondary" type="button" id="near">📍 Ver refaccionarias cercanas</button></div>
+</form>
+</div>
+<section>
+<div class="sectionhead"><div><h2>Tiendas en línea</h2><p class="sub">Accesos a tiendas/plataformas; no significa que cada vendedor o producto esté verificado.</p></div></div>
+<div class="grid">
+<div class="card online"><h3>AutoZone México</h3><p>Catálogo de piezas y accesorios, con tienda oficial.</p><a class="btn secondary" href="https://www.autozone.com.mx/" target="_blank" rel="noopener">Visitar sitio ↗</a></div>
+<div class="card online"><h3>Mercado Libre México</h3><p>Busca vendedores con buena reputación, factura y política de devolución clara.</p><a class="btn secondary" href="https://www.mercadolibre.com.mx/" target="_blank" rel="noopener">Visitar sitio ↗</a></div>
+<div class="card online"><h3>Amazon México</h3><p>Revisa quién vende y envía, reseñas recientes, compatibilidad y devoluciones.</p><a class="btn secondary" href="https://www.amazon.com.mx/" target="_blank" rel="noopener">Visitar sitio ↗</a></div>
+<div class="card online"><h3>PROFECO</h3><p>Consulta el Monitoreo de Tiendas Virtuales para revisar información de proveedores.</p><a class="btn secondary" href="https://www.profeco.gob.mx/tiendasvirtuales/" target="_blank" rel="noopener">Ver monitoreo ↗</a></div>
+</div>
+</section>
+<section>
+<h2>Consejos para comprar seguro</h2><p class="sub">Una compra más informada evita errores y sorpresas.</p>
+<div class="note"><strong>Antes de pagar:</strong> confirma la pieza con marca, modelo, año, versión y motor; revisa que el sitio use HTTPS, que haya contacto y domicilio del proveedor, garantía, envíos y devoluciones. Lee reseñas recientes y paga dentro de la plataforma oficial. Desconfía de precios demasiado bajos o vendedores que piden transferir fuera de la plataforma. Para partes críticas de seguridad, pide ayuda a un adulto y a un mecánico calificado.</div>
+</section>
+</main>
+<footer>Refacciones Tungtungiovanni es un buscador de enlaces. No vende piezas ni garantiza inventario, compatibilidad o seguridad de vendedores externos. Confirma datos directamente con el comercio.</footer>
+<script>
+const part=document.getElementById('part'), car=document.getElementById('car'), place=document.getElementById('place');
+function mapsQuery(q){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)}
+document.getElementById('searchForm').addEventListener('submit',e=>{e.preventDefault();const p=part.value.trim(),c=car.value.trim(),z=place.value.trim();window.open(mapsQuery('refaccionarias que vendan '+p+' '+c+' cerca de '+z),'_blank','noopener');window.open('https://www.google.com/search?q='+encodeURIComponent(p+' '+c+' autopartes tienda oficial México'),'_blank','noopener')});
+document.getElementById('near').addEventListener('click',()=>window.open(mapsQuery('refaccionarias cerca de '+place.value.trim()),'_blank','noopener'));
+</script>
+</body>
+</html>
