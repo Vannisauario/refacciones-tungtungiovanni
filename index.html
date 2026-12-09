@@ -14,7 +14,12 @@ h1{font-size:clamp(1.8rem,4vw,3rem);margin:0 0 10px}.hero p{color:var(--muted);m
 form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}.field label{display:block;color:var(--muted);font-size:.85rem;margin-bottom:6px}input,select{width:100%;padding:13px;border-radius:11px;border:1px solid var(--line);background:#0c1627;color:var(--text);font-size:1rem}
 .actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px}button,.btn{border:0;border-radius:11px;padding:12px 16px;font-weight:800;text-decoration:none;cursor:pointer;display:inline-block}.primary{background:var(--accent);color:#201300}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
 section{margin-top:28px}.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:10px;flex-wrap:wrap}h2{margin:0 0 5px;font-size:1.35rem}.sub{color:var(--muted);font-size:.9rem;margin:0 0 14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:17px}.card h3{margin:0 0 7px}.card p{color:var(--muted);font-size:.9rem;line-height:1.5}.card .btn{margin:5px 5px 0 0}.online{border-top:3px solid var(--accent)}.note{background:#17263b;border:1px solid var(--line);padding:16px;border-radius:14px;color:var(--muted);line-height:1.55}.note strong{color:var(--text)}footer{max-width:1100px;margin:30px auto;padding:20px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:.82rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:17px}.card h3{margin:0 0 7px}.card p{color:var(--muted);font-size:.9rem;line-height:1.5}.card .btn{margin:5px 5px 0 0}.online{border-top:3px solid var(--accent)}.results{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.results h2{margin-bottom:5px}.results .grid{margin-top:12px}
+.result-card{background:#0c1627;border:1px solid var(--line);border-radius:14px;padding:15px}
+.result-card h3{margin:0 0 6px}.result-card p{color:var(--muted);font-size:.9rem;line-height:1.45}
+.result-card a{display:inline-block;margin:5px 5px 0 0}
+.note{background:#17263b;border:1px solid var(--line);padding:16px;border-radius:14px;color:var(--muted);line-height:1.55}.note strong{color:var(--text)}footer{max-width:1100px;margin:30px auto;padding:20px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:.82rem}
 @media(max-width:720px){
   main{margin:18px auto;padding:0 12px}
   header{padding:18px 12px;align-items:flex-start;flex-direction:column}
@@ -51,6 +56,7 @@ section{margin-top:28px}.sectionhead{display:flex;align-items:end;justify-conten
 <div class="field"><label for="type">Tipo de refacción</label><select id="type"><option>Motor</option><option>Frenos</option><option>Suspensión</option><option>Eléctrica</option><option>Filtros y mantenimiento</option><option>Carrocería</option><option>Accesorios</option><option>Otra</option></select></div>
 <div class="actions"><button class="primary" type="submit">🔎 Buscar opciones</button><button class="secondary" type="button" id="near">📍 Ver refaccionarias cercanas</button></div>
 </form>
+<div id="results" class="results" hidden aria-live="polite"></div>
 </div>
 <section>
 <div class="sectionhead"><div><h2>Tiendas en línea</h2><p class="sub">Accesos a tiendas/plataformas; no significa que cada vendedor o producto esté verificado.</p></div></div>
@@ -69,9 +75,31 @@ section{margin-top:28px}.sectionhead{display:flex;align-items:end;justify-conten
 <footer>Refacciones Tungtungiovanni es un buscador de enlaces. No vende piezas ni garantiza inventario, compatibilidad o seguridad de vendedores externos. Confirma datos directamente con el comercio.</footer>
 <script>
 const part=document.getElementById('part'), car=document.getElementById('car'), place=document.getElementById('place');
-function mapsQuery(q){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)}
-document.getElementById('searchForm').addEventListener('submit',e=>{e.preventDefault();const p=part.value.trim(),c=car.value.trim(),z=place.value.trim();window.open(mapsQuery('refaccionarias que vendan '+p+' '+c+' cerca de '+z),'_blank','noopener');window.open('https://www.google.com/search?q='+encodeURIComponent(p+' '+c+' autopartes tienda oficial México'),'_blank','noopener')});
-document.getElementById('near').addEventListener('click',()=>window.open(mapsQuery('refaccionarias cerca de '+place.value.trim()),'_blank','noopener'));
+const results=document.getElementById('results');
+function enc(v){return encodeURIComponent(v.trim())}
+function renderResults(){
+  const p=part.value.trim(), c=car.value.trim(), z=place.value.trim(), category=document.getElementById('type').value;
+  if(!p){part.focus();return}
+  const query=p+' '+c+' refacción '+category;
+  const online=[
+    {name:'AutoZone México',desc:'Consulta el catálogo y confirma que la pieza sea compatible.',url:'https://www.autozone.com.mx/'},
+    {name:'Mercado Libre México',desc:'Revisa reputación del vendedor, garantía y devoluciones.',url:'https://listado.mercadolibre.com.mx/'+enc(query)},
+    {name:'Amazon México',desc:'Compara productos, vendedor y condiciones de devolución.',url:'https://www.amazon.com.mx/s?k='+enc(query)}
+  ];
+  const local=[
+    {name:'Refaccionarias cerca de '+z,desc:'Consulta comercios cercanos; llama antes para confirmar existencia y precio.',url:'https://www.google.com/maps/search/?api=1&query='+enc('refaccionarias '+z)},
+    {name:'Buscar pieza en comercios de '+z,desc:'Busca resultados locales para esta pieza y vehículo.',url:'https://www.google.com/search?q='+enc(query+' refaccionarias '+z)}
+  ];
+  results.hidden=false;
+  results.innerHTML='<h2>Opciones para: '+escapeHtml(p)+'</h2><p class="sub">Vehículo: '+escapeHtml(c||'No especificado')+' • Zona: '+escapeHtml(z)+' • '+escapeHtml(category)+'</p>'+
+    '<div class="grid">'+online.map(card).join('')+local.map(card).join('')+'</div>'+
+    '<p class="sub" style="margin-top:12px">La lista se muestra aquí. Los enlaces consultan las tiendas; no se obtiene inventario ni precios en tiempo real. Verifica compatibilidad, disponibilidad y garantía.</p>';
+  results.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function card(item){return '<div class="result-card"><h3>'+escapeHtml(item.name)+'</h3><p>'+escapeHtml(item.desc)+'</p><a class="btn secondary" href="'+item.url+'" target="_blank" rel="noopener">Consultar ↗</a></div>'}
+function escapeHtml(s){return String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))}
+document.getElementById('searchForm').addEventListener('submit',e=>{e.preventDefault();renderResults()});
+document.getElementById('near').addEventListener('click',()=>{part.value=part.value.trim()||'refacciones';renderResults()});
 </script>
 </body>
 </html>
