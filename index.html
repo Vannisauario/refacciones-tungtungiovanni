@@ -76,30 +76,38 @@ section{margin-top:28px}.sectionhead{display:flex;align-items:end;justify-conten
 <script>
 const part=document.getElementById('part'), car=document.getElementById('car'), place=document.getElementById('place');
 const results=document.getElementById('results');
-function enc(v){return encodeURIComponent(v.trim())}
-function renderResults(){
-  const p=part.value.trim(), c=car.value.trim(), z=place.value.trim(), category=document.getElementById('type').value;
+function esc(s){return String(s??'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))}
+function money(v,c){try{return new Intl.NumberFormat('es-MX',{style:'currency',currency:c||'MXN'}).format(v)}catch(e){return '$'+v}}
+async function renderResults(){
+  const p=part.value.trim(), c=car.value.trim(), category=document.getElementById('type').value;
   if(!p){part.focus();return}
-  const query=p+' '+c+' refacción '+category;
-  const online=[
-    {name:'AutoZone México',desc:'Consulta el catálogo y confirma que la pieza sea compatible.',url:'https://www.autozone.com.mx/'},
-    {name:'Mercado Libre México',desc:'Revisa reputación del vendedor, garantía y devoluciones.',url:'https://listado.mercadolibre.com.mx/'+enc(query)},
-    {name:'Amazon México',desc:'Compara productos, vendedor y condiciones de devolución.',url:'https://www.amazon.com.mx/s?k='+enc(query)}
-  ];
-  const local=[
-    {name:'Refaccionarias cerca de '+z,desc:'Consulta comercios cercanos; llama antes para confirmar existencia y precio.',url:'https://www.google.com/maps/search/?api=1&query='+enc('refaccionarias '+z)},
-    {name:'Buscar pieza en comercios de '+z,desc:'Busca resultados locales para esta pieza y vehículo.',url:'https://www.google.com/search?q='+enc(query+' refaccionarias '+z)}
-  ];
+  const query=[p,c,category].filter(Boolean).join(' ');
   results.hidden=false;
-  results.innerHTML='<h2>Opciones para: '+escapeHtml(p)+'</h2><p class="sub">Vehículo: '+escapeHtml(c||'No especificado')+' • Zona: '+escapeHtml(z)+' • '+escapeHtml(category)+'</p>'+
-    '<div class="grid">'+online.map(card).join('')+local.map(card).join('')+'</div>'+
-    '<p class="sub" style="margin-top:12px">La lista se muestra aquí. Los enlaces consultan las tiendas; no se obtiene inventario ni precios en tiempo real. Verifica compatibilidad, disponibilidad y garantía.</p>';
+  results.innerHTML='<h2>Buscando piezas…</h2><p class="sub">Consultando publicaciones de Mercado Libre México.</p>';
   results.scrollIntoView({behavior:'smooth',block:'start'});
+  try{
+    const url='https://api.mercadolibre.com/sites/MLM/search?q='+encodeURIComponent(query)+'&limit=12';
+    const response=await fetch(url);
+    if(!response.ok) throw new Error('La API respondió '+response.status);
+    const data=await response.json();
+    const items=Array.isArray(data.results)?data.results:[];
+    if(!items.length){
+      results.innerHTML='<h2>No encontramos resultados</h2><p class="sub">Prueba con un nombre más general o escribe marca, modelo y año.</p>';
+      return;
+    }
+    results.innerHTML='<h2>Resultados encontrados: '+items.length+'</h2><p class="sub">Búsqueda: '+esc(query)+' • Mercado Libre México. Confirma compatibilidad, vendedor y disponibilidad.</p><div class="grid">'+items.map(item=>{
+      const image=item.thumbnail?item.thumbnail.replace('http://','https://'):'';
+      const seller=item.seller?.nickname||'Vendedor en Mercado Libre';
+      const title=item.title||'Refacción';
+      return '<div class="result-card">'+(image?'<img src="'+esc(image)+'" alt="'+esc(title)+'" loading="lazy" style="width:100%;height:150px;object-fit:contain;border-radius:8px;background:#fff">':'')+
+      '<h3>'+esc(title)+'</h3><p><strong>'+esc(money(item.price,item.currency_id))+'</strong></p><p>'+esc(seller)+(item.condition?' • '+esc(item.condition==='new'?'Nuevo':'Usado'):'')+'</p><a class="btn secondary" href="'+esc(item.permalink||'https://www.mercadolibre.com.mx/')+'" target="_blank" rel="noopener">Ver publicación ↗</a></div>';
+    }).join('')+'</div><p class="sub" style="margin-top:12px">Los resultados y precios proceden de Mercado Libre y pueden cambiar. La compatibilidad no está garantizada por este buscador.</p>';
+  }catch(err){
+    results.innerHTML='<h2>No se pudo cargar la búsqueda</h2><p class="sub">Mercado Libre podría estar limitando la consulta desde esta página o requerir autorización. Prueba más tarde; no se abrirá Google Maps ni una página principal externa.</p><p class="sub">Detalle técnico: '+esc(err.message)+'</p>';
+  }
 }
-function card(item){return '<div class="result-card"><h3>'+escapeHtml(item.name)+'</h3><p>'+escapeHtml(item.desc)+'</p><a class="btn secondary" href="'+item.url+'" target="_blank" rel="noopener">Consultar ↗</a></div>'}
-function escapeHtml(s){return String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))}
 document.getElementById('searchForm').addEventListener('submit',e=>{e.preventDefault();renderResults()});
-document.getElementById('near').addEventListener('click',()=>{part.value=part.value.trim()||'refacciones';renderResults()});
+document.getElementById('near').addEventListener('click',()=>{part.value=part.value.trim()||'refaccionarias';renderResults()});
 </script>
 </body>
 </html>
