@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Refacciones Tungtungiovanni</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#101820;color:#f4f7fa}
+header{text-align:center;padding:24px 14px;background:#172b3a;border-bottom:3px solid #f5a623}
+.brand{margin:0;font-size:clamp(1.5rem,5vw,2.2rem);display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.brand button{border:0;background:transparent;color:#f5a623;font:inherit;font-weight:bold;cursor:pointer;padding:0}
+.brand .refacciones{color:#f4f7fa;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:5px}
+header p{margin:9px 0 0;color:#d6e0e8}
+main{max-width:900px;margin:24px auto;padding:0 14px}.panel{background:#1b2a36;border:1px solid #334b5d;border-radius:14px;padding:18px}
+label{display:block;font-weight:bold;margin-bottom:9px}input{width:100%;padding:14px;border-radius:9px;border:1px solid #607789;font-size:1rem;background:#fff;color:#111}
+button,.action{border:0;border-radius:9px;padding:12px 15px;font-size:1rem;font-weight:bold;cursor:pointer;background:#f5a623;color:#15212a}
+.searchbtn{width:100%;margin-top:12px}.shops{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:16px}.shop{background:#e8eef3;color:#17212a;text-align:center;text-decoration:none;padding:13px 10px;border-radius:9px;font-weight:bold;display:block}.shop small{display:block;font-weight:normal;margin-top:5px}
+#status{margin-top:14px;color:#d8e3ec}#results{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px;margin-top:18px}
+.item{background:#f8fafc;color:#18232d;border-radius:12px;padding:13px;display:flex;flex-direction:column;gap:9px}.item img{width:100%;height:170px;object-fit:contain;background:white;border-radius:7px}.item h3{font-size:1rem;margin:0}.price{font-size:1.15rem;font-weight:bold;color:#167144}.item a{margin-top:auto;background:#f5a623;color:#17212a;text-align:center;padding:10px;border-radius:8px;text-decoration:none;font-weight:bold}
+.note{font-size:.9rem;color:#c7d4df;margin-top:18px;line-height:1.45}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:10;overflow:auto;padding:18px}.overlay.show{display:block}.dialog{max-width:720px;margin:20px auto;background:#1b2a36;border:1px solid #f5a623;border-radius:16px;padding:20px;color:#f4f7fa}.dialoghead{display:flex;justify-content:space-between;align-items:center;gap:10px}.dialog h2{color:#f5a623;margin:0}.close{background:#dce5eb;color:#17212a;padding:8px 12px}.riddle{font-size:1.2rem;line-height:1.5;margin:20px 0}.answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px}.answers button{background:#e8eef3}.feedback{min-height:28px;margin-top:14px;font-weight:bold}.booknav{display:flex;justify-content:space-between;gap:8px;margin-top:16px}.bookpage{background:#f6f0df;color:#1b2a36;border-radius:12px;padding:20px;margin-top:15px;min-height:220px}.bookpage h3{color:#a65a08;font-size:1.45rem;margin-top:0}.bookpage p{line-height:1.65}.bookpage ul{line-height:1.7}
+</style>
+</head>
+<body>
+<header>
+<h1 class="brand"><button class="refacciones" id="bookTrigger" title="Toca dos veces para abrir el libro">Refacciones</button><button id="gameTrigger" title="Toca para jugar adivinanzas">Tungtungiovanni</button></h1>
+<p>Encuentra piezas para tu automóvil y aprende sobre ellas</p>
+</header>
+<main>
+<section class="panel">
+<label for="part">¿Qué refacción estás buscando?</label>
+<input id="part" type="search" placeholder="Ej. carburador de Vocho 1974" autocomplete="off">
+<button class="searchbtn" id="search">Buscar opciones</button>
+<div class="shops" id="shops" aria-live="polite"></div>
+<div id="status"></div><div id="results"></div>
+<p class="note">Toca una tienda para abrir su buscador con el nombre de la pieza ya escrito. Tip: toca Tungtungiovanni para jugar; toca dos veces Refacciones para abrir el libro de piezas.</p>
+</section>
+</main>
+<div class="overlay" id="gameModal"><section class="dialog">
+<div class="dialoghead"><h2>🧩 Adivina la refacción</h2><button class="close" data-close="gameModal">Cerrar ✕</button></div>
+<p id="scoreline">Aciertos: 0</p><div class="riddle" id="riddle"></div><div class="answers" id="answers"></div><div class="feedback" id="feedback" aria-live="polite"></div><button id="nextRiddle" style="margin-top:12px">Siguiente adivinanza</button>
+</section></div>
+<div class="overlay" id="bookModal"><section class="dialog">
+<div class="dialoghead"><h2>📖 Libro de refacciones</h2><button class="close" data-close="bookModal">Cerrar ✕</button></div>
+<div class="bookpage"><h3 id="bookTitle"></h3><p id="bookDesc"></p><h4>¿Para qué sirve?</h4><p id="bookUse"></p><h4>Dato útil</h4><p id="bookFact"></p></div>
+<div class="booknav"><button id="prevPage">← Anterior</button><span id="pageCount" style="align-self:center"></span><button id="nextPage">Siguiente →</button></div>
+</section></div>
+<script>
+const input=document.getElementById('part'), shops=document.getElementById('shops'), results=document.getElementById('results'), status=document.getElementById('status');
+const stores=[
+{name:'Amazon México',url:q=>'https://www.amazon.com.mx/s?k='+encodeURIComponent(q)},
+{name:'eBay',url:q=>'https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(q)},
+{name:'Google Shopping',url:q=>'https://www.google.com/search?tbm=shop&q='+encodeURIComponent(q)},
+{name:'AutoZone México',url:q=>'https://www.autozone.com.mx/searchresult?searchText='+encodeURIComponent(q)},
+{name:'Refaccionaria California',url:q=>'https://www.google.com/search?q='+encodeURIComponent('Refaccionaria California '+q)}
+];
+function renderStores(q){shops.innerHTML='';stores.forEach(s=>{const a=document.createElement('a');a.className='shop';a.href=s.url(q);a.target='_blank';a.rel='noopener noreferrer';a.textContent=s.name;const small=document.createElement('small');small.textContent='Buscar pieza';a.appendChild(small);shops.appendChild(a)})}
+function search(){const q=input.value.trim();if(!q){status.textContent='Escribe el nombre de una pieza primero.';return}renderStores(q);results.innerHTML='';status.textContent='Elige una tienda: la pieza ya está escrita en su buscador.'}
+document.getElementById('search').addEventListener('click',search);input.addEventListener('keydown',e=>{if(e.key==='Enter')search()});
+const riddles=[
+{q:'Soy redonda y doy chispa para que el motor encienda la mezcla. ¿Quién soy?',a:['Bujía','Radiador','Espejo'],correct:0,ex:'La bujía produce la chispa en motores de gasolina.'},
+{q:'Ayudo a enfriar el motor haciendo circular líquido por mis conductos. ¿Quién soy?',a:['Filtro de aire','Radiador','Claxon'],correct:1,ex:'El radiador disipa el calor del refrigerante.'},
+{q:'Limpio el aire que entra al motor para que no pase polvo. ¿Quién soy?',a:['Filtro de aire','Alternador','Amortiguador'],correct:0,ex:'El filtro de aire retiene partículas y polvo.'},
+{q:'Transformo energía del motor en electricidad y recargo la batería. ¿Quién soy?',a:['Bomba de gasolina','Alternador','Disco de freno'],correct:1,ex:'El alternador genera electricidad cuando el motor funciona.'},
+{q:'Estoy en las ruedas y ayudo a detener el automóvil al frenar. ¿Quién soy?',a:['Radiador','Pastilla de freno','Bujía'],correct:1,ex:'Las pastillas presionan el disco para reducir la velocidad.'},
+{q:'Guardo energía eléctrica para ayudar a arrancar el coche. ¿Quién soy?',a:['Batería','Escape','Filtro de aceite'],correct:0,ex:'La batería suministra electricidad al sistema de arranque.'}
+];let ri=0,score=0,answered=false;
+function showRiddle(){answered=false;const r=riddles[ri];document.getElementById('riddle').textContent=r.q;document.getElementById('feedback').textContent='';document.getElementById('scoreline').textContent='Aciertos: '+score;const box=document.getElementById('answers');box.innerHTML='';r.a.forEach((answer,i)=>{const b=document.createElement('button');b.textContent=answer;b.onclick=()=>{if(answered)return;answered=true;if(i===r.correct){score++;document.getElementById('feedback').textContent='¡Correcto! '+r.ex}else document.getElementById('feedback').textContent='Casi. La respuesta era '+r.a[r.correct]+'. '+r.ex;document.getElementById('scoreline').textContent='Aciertos: '+score;[...box.children].forEach(btn=>btn.disabled=true)};box.appendChild(b)})}
+document.getElementById('gameTrigger').onclick=()=>{document.getElementById('gameModal').classList.add('show');showRiddle()};
+document.getElementById('nextRiddle').onclick=()=>{ri=(ri+1)%riddles.length;showRiddle()};
+const pages=[
+{title:'Bujía',desc:'La bujía es una pieza del motor de gasolina que genera una chispa eléctrica dentro del cilindro.',use:'Enciende la mezcla de aire y combustible para que ocurra la combustión.',fact:'Una bujía desgastada puede causar fallos de encendido y marcha irregular.'},
+{title:'Radiador',desc:'El radiador forma parte del sistema de enfriamiento y tiene pequeños conductos por donde pasa el refrigerante.',use:'Libera el calor del refrigerante para ayudar a mantener el motor en una temperatura adecuada.',fact:'No se debe abrir la tapa del radiador cuando el motor está caliente.'},
+{title:'Filtro de aire',desc:'Es un elemento filtrante colocado en la entrada de aire del motor.',use:'Retiene polvo y partículas para que el aire que entra al motor esté limpio.',fact:'Un filtro muy sucio puede reducir el rendimiento del motor.'},
+{title:'Alternador',desc:'El alternador es un dispositivo que produce electricidad mientras el motor está encendido.',use:'Alimenta sistemas eléctricos y ayuda a recargar la batería.',fact:'Si falla, puede encenderse el testigo de batería en el tablero.'},
+{title:'Pastillas de freno',desc:'Son piezas de material de fricción que trabajan junto con los discos de freno.',use:'Crean fricción al frenar y ayudan a reducir la velocidad del vehículo.',fact:'El desgaste de las pastillas debe revisarse periódicamente.'},
+{title:'Batería',desc:'La batería almacena energía eléctrica para el automóvil.',use:'Da energía al motor de arranque y a sistemas eléctricos cuando se necesita.',fact:'Las baterías de automóvil contienen sustancias corrosivas; su mantenimiento debe hacerlo una persona capacitada.'},
+{title:'Amortiguador',desc:'Forma parte de la suspensión del vehículo.',use:'Controla los movimientos de la suspensión y ayuda a que las ruedas mantengan contacto con el camino.',fact:'Un amortiguador desgastado puede afectar la comodidad y el control del vehículo.'},
+{title:'Filtro de aceite',desc:'Es un componente del sistema de lubricación del motor.',use:'Retiene partículas y residuos del aceite que circula por el motor.',fact:'Normalmente se cambia según el programa de mantenimiento del vehículo.'}
+];let pi=0;
+function showPage(){const p=pages[pi];document.getElementById('bookTitle').textContent=p.title;document.getElementById('bookDesc').textContent=p.desc;document.getElementById('bookUse').textContent=p.use;document.getElementById('bookFact').textContent=p.fact;document.getElementById('pageCount').textContent='Página '+(pi+1)+' de '+pages.length}
+document.getElementById('bookTrigger').ondblclick=()=>{document.getElementById('bookModal').classList.add('show');showPage()};
+document.getElementById('prevPage').onclick=()=>{pi=(pi-1+pages.length)%pages.length;showPage()};
+document.getElementById('nextPage').onclick=()=>{pi=(pi+1)%pages.length;showPage()};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.close).classList.remove('show'));
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('show')}));
+</script>
+</body></html>
